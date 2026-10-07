@@ -48,12 +48,17 @@ df["cibil_score"].min(), df["cibil_score"].max()
 # %% 5.VISUALIZATIONS
 # %% Loan Status Distribution
 df["loan_status"].value_counts()
+
+
 # %% Loan Status Distribution Visualization
 sns.countplot(x="loan_status", data=df)
 plt.title("Loan Approval Distribution")
 plt.xlabel("Loan Status")
 plt.ylabel("Number of Applications")
 plt.show()
+# Insights:The dataset contains 2,656 approved applications (62.2%) compared with 1,613 rejected applications (37.8%).
+# This shows that approved applications are more common, with approvals being about 1.65 times the number of rejections.
+
 
 
 # %% CIBIL score vs loan status
@@ -73,6 +78,8 @@ plt.title("Applicant Income by Loan Status")
 plt.xlabel("Loan Status")
 plt.ylabel("Annual Income")
 plt.show()
+# Insights:The median annual income is slightly higher for rejected applicants (≈5.1 million) than for approved applicants (≈5.0 million).
+# However, the income distributions are very similar, suggesting that
 
 # %% Loan Amount vs Loan Status
 sns.boxplot(x="loan_status", y="loan_amount", data=df)
@@ -80,6 +87,9 @@ plt.title("Loan Amount by Loan Status")
 plt.xlabel("Loan Status")
 plt.ylabel("Loan Amount")
 plt.show()
+# Insights:The median loan amount is very similar for approved and rejected applications, at around 14.5–15 million.
+# The distributions also overlap considerably, suggesting that loan amount alone does not strongly distinguish between approved and rejected applications.
+
 
 # %% Education and Loan Approval
 sns.countplot(x="education", hue="loan_status", data=df)
@@ -107,6 +117,11 @@ corr = df[["cibil_score", "income_annum", "loan_amount"]].corr()
 sns.heatmap(corr, annot=True, cmap="coolwarm")
 plt.title("Correlation between Numerical Variables")
 plt.show()
+# Insights:The heatmap shows a strong positive correlation of 0.93 between annual income and loan amount,
+# meaning applicants with higher incomes generally tend to have higher loan amounts.
+# In contrast, CIBIL score has very weak correlations with income (-0.023) and loan amount (-0.017),
+# showing little linear relationship between these variables.
+
 
 # %% Correlation between numerical variables (heatmap)
 numeric_cols = df.select_dtypes(include="number").columns
