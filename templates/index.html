@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Approval Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 20px;
+            background: #f4f6f9;
+            color: #202938;
+        }
+
+        h1, p {
+            text-align: center;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px #00000012;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-weight: 600;
+        }
+
+        input, select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd2dc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            grid-column: 1 / -1;
+            padding: 13px;
+            background: #185abd;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #12499b;
+        }
+
+        .result, .error {
+            margin-top: 22px;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .result {
+            background: #dff5e7;
+            color: #14532d;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .notice {
+            color: #596579;
+            font-size: 13px;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 600px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Loan Approval Prediction</h1>
+    <p>Enter applicant details to receive a model prediction.</p>
+
+    <form action="/predict" method="post">
+        <label>Number of dependants
+            <input type="number" name="no_of_dependents"
+                   min="0" max="20" value="2" required>
+        </label>
+
+        <label>Education
+            <select name="education" required>
+                <option value="Graduate">Graduate</option>
+                <option value="Not Graduate">Not Graduate</option>
+            </select>
+        </label>
+
+        <label>Self-employed?
+            <select name="self_employed" required>
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+            </select>
+        </label>
+
+        <label>Annual income (INR)
+            <input type="number" name="income_annum"
+                   min="0" step="any" value="5000000" required>
+        </label>
+
+        <label>Loan amount (INR)
+            <input type="number" name="loan_amount"
+                   min="0" step="any" value="15000000" required>
+        </label>
+
+        <label>Loan term (years)
+            <input type="number" name="loan_term"
+                   min="1" max="30" value="10" required>
+        </label>
+
+        <label>CIBIL score
+            <input type="number" name="cibil_score"
+                   min="300" max="900" value="750" required>
+        </label>
+
+        <label>Residential assets (INR)
+            <input type="number" name="residential_assets_value"
+                   min="0" step="any" value="5000000" required>
+        </label>
+
+        <label>Commercial assets (INR)
+            <input type="number" name="commercial_assets_value"
+                   min="0" step="any" value="2000000" required>
+        </label>
+
+        <label>Luxury assets (INR)
+            <input type="number" name="luxury_assets_value"
+                   min="0" step="any" value="3000000" required>
+        </label>
+
+        <label>Bank assets (INR)
+            <input type="number" name="bank_asset_value"
+                   min="0" step="any" value="2000000" required>
+        </label>
+
+        <button type="submit">Predict Loan Status</button>
+    </form>
+
+    {% if result %}
+        <div class="result">
+            <h2>Predicted outcome: {{ result }}</h2>
+            <p>Estimated approval probability: {{ probability }}</p>
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="error">
+            <strong>Unable to predict:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    <p class="notice">
+        Educational project only. This prediction is not a real bank
+        lending decision and is not a guarantee of approval.
+    </p>
+</body>
+</html>
