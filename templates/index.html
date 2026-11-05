@@ -1,179 +1,606 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loan Approval Prediction</title>
+
+    <title>LoanIQ | Loan Approval Prediction</title>
+
     <style>
+        :root {
+            --navy: #14213d;
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --background: #f3f6fb;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            max-width: 900px;
-            margin: 35px auto;
-            padding: 20px;
-            background: #f4f6f9;
-            color: #202938;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
         }
 
-        h1, p {
-            text-align: center;
+        .header {
+            background: var(--navy);
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
-        form {
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .header-tag {
+            font-size: 12px;
+            color: #cbd5e1;
+            border: 1px solid #475569;
+            padding: 8px 14px;
+            border-radius: 30px;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #14213d, #1e3a8a);
+            color: white;
+            padding: 48px 7% 65px;
+        }
+
+        .hero-content {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .eyebrow {
+            color: #93c5fd;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 4vw, 43px);
+            line-height: 1.2;
+            margin-bottom: 14px;
+        }
+
+        .hero p {
+            color: #dbeafe;
+            font-size: 15px;
+            line-height: 1.7;
+            max-width: 650px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: -30px auto 0;
+            padding: 0 20px 45px;
+            position: relative;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 34px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.07);
+        }
+
+        .form-heading {
+            margin-bottom: 30px;
+        }
+
+        .form-heading h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+            color: var(--navy);
+        }
+
+        .form-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-number {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: var(--blue);
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .section-title h3 {
+            font-size: 16px;
+            color: var(--navy);
+        }
+
+        .section-title p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-            background: white;
-            padding: 24px;
-            border-radius: 12px;
-            box-shadow: 0 3px 14px #00000012;
+            gap: 22px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
         }
 
         label {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
         }
 
-        input, select {
-            box-sizing: border-box;
+        input,
+        select {
             width: 100%;
-            padding: 11px;
-            border: 1px solid #cbd2dc;
-            border-radius: 6px;
-            font-size: 15px;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s ease;
         }
 
-        button {
-            grid-column: 1 / -1;
-            padding: 13px;
-            background: #185abd;
-            color: white;
+        input:focus,
+        select:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        input:hover,
+        select:hover {
+            border-color: #94a3b8;
+        }
+
+        input::placeholder {
+            color: #a3afbf;
+            opacity: 1;
+        }
+
+        select:invalid {
+            color: #a3afbf;
+        }
+
+        select option {
+            color: var(--text);
+        }
+
+        .submit-button {
+            width: 100%;
+            height: 53px;
             border: none;
-            border-radius: 7px;
-            font-size: 16px;
-            font-weight: bold;
+            border-radius: 10px;
+            background: linear-gradient(120deg, var(--blue), var(--blue-dark));
+            color: white;
+            font-size: 15px;
+            font-weight: 800;
             cursor: pointer;
+            transition: 0.2s ease;
+            margin-top: 5px;
         }
 
-        button:hover {
-            background: #12499b;
-        }
-
-        .result, .error {
-            margin-top: 22px;
-            padding: 16px;
-            border-radius: 8px;
-            text-align: center;
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(37, 99, 235, 0.25);
         }
 
         .result {
-            background: #dff5e7;
-            color: #14532d;
+            margin-top: 25px;
+            padding: 28px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid #a7f3d0;
+            background: #ecfdf5;
+            color: #065f46;
         }
 
-        .error {
-            background: #fee2e2;
+        .result.rejected {
+            border-color: #fecaca;
+            background: #fef2f2;
             color: #991b1b;
         }
 
-        .notice {
-            color: #596579;
-            font-size: 13px;
-            margin-top: 22px;
+        .result h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
         }
 
-        @media (max-width: 600px) {
-            form {
+        .result p {
+            font-size: 15px;
+        }
+
+        .result-label {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            opacity: 0.8;
+        }
+
+        .error {
+            margin-top: 24px;
+            padding: 18px;
+            border-radius: 10px;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 20px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 18px 6%;
+            }
+
+            .hero {
+                padding: 38px 6% 55px;
+            }
+
+            .container {
+                padding: 0 12px 30px;
+            }
+
+            .form-card {
+                padding: 22px 17px;
+            }
+
+            .form-grid {
                 grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+
+            .result h2 {
+                font-size: 20px;
             }
         }
     </style>
 </head>
+
 <body>
-    <h1>Loan Approval Prediction</h1>
-    <p>Enter applicant details to receive a model prediction.</p>
 
-    <form action="/predict" method="post">
-        <label>Number of dependants
-            <input type="number" name="no_of_dependents"
-                   min="0" max="20" value="2" required>
-        </label>
+    <header class="header">
+        <div class="brand">Loan<span>IQ</span></div>
+        <div class="header-tag">AI-POWERED FINANCIAL ANALYTICS</div>
+    </header>
 
-        <label>Education
-            <select name="education" required>
-                <option value="Graduate">Graduate</option>
-                <option value="Not Graduate">Not Graduate</option>
-            </select>
-        </label>
+    <section class="hero">
+        <div class="hero-content">
+            <div class="eyebrow">Intelligent Loan Assessment</div>
 
-        <label>Self-employed?
-            <select name="self_employed" required>
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-            </select>
-        </label>
+            <h1>Loan Approval Prediction</h1>
 
-        <label>Annual income (INR)
-            <input type="number" name="income_annum"
-                   min="0" step="any" value="5000000" required>
-        </label>
-
-        <label>Loan amount (INR)
-            <input type="number" name="loan_amount"
-                   min="0" step="any" value="15000000" required>
-        </label>
-
-        <label>Loan term (years)
-            <input type="number" name="loan_term"
-                   min="1" max="30" value="10" required>
-        </label>
-
-        <label>CIBIL score
-            <input type="number" name="cibil_score"
-                   min="300" max="900" value="750" required>
-        </label>
-
-        <label>Residential assets (INR)
-            <input type="number" name="residential_assets_value"
-                   min="0" step="any" value="5000000" required>
-        </label>
-
-        <label>Commercial assets (INR)
-            <input type="number" name="commercial_assets_value"
-                   min="0" step="any" value="2000000" required>
-        </label>
-
-        <label>Luxury assets (INR)
-            <input type="number" name="luxury_assets_value"
-                   min="0" step="any" value="3000000" required>
-        </label>
-
-        <label>Bank assets (INR)
-            <input type="number" name="bank_asset_value"
-                   min="0" step="any" value="2000000" required>
-        </label>
-
-        <button type="submit">Predict Loan Status</button>
-    </form>
-
-    {% if result %}
-        <div class="result">
-            <h2>Predicted outcome: {{ result }}</h2>
-            <p>Estimated approval probability: {{ probability }}</p>
+            <p>
+                Evaluate loan applications using machine learning.
+                Enter applicant information below to generate
+                an estimated loan approval prediction.
+            </p>
         </div>
-    {% endif %}
+    </section>
 
-    {% if error %}
-        <div class="error">
-            <strong>Unable to predict:</strong> {{ error }}
+    <main class="container">
+
+        <div class="form-card">
+
+            <div class="form-heading">
+                <h2>Applicant Information</h2>
+                <p>Complete all the fields to generate a prediction.</p>
+            </div>
+
+            <form action="/predict" method="post">
+
+                <!-- Personal Information -->
+
+                <section class="section">
+
+                    <div class="section-title">
+                        <div class="section-number">01</div>
+                        <div>
+                            <h3>Personal Information</h3>
+                            <p>Basic applicant details</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="no_of_dependents">Number of dependants</label>
+                            <input
+                                type="number"
+                                id="no_of_dependents"
+                                name="no_of_dependents"
+                                min="0"
+                                max="20"
+                                step="1"
+                                placeholder="e.g. 2"
+                                value="{{ request.form.get('no_of_dependents', '') }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="education">Education</label>
+
+                            <select id="education" name="education" required>
+                                <option value="" disabled
+                                    {% if not request.form.get('education') %}selected{% endif %}>
+                                    Select education
+                                </option>
+
+                                <option value="Graduate"
+                                    {% if request.form.get('education') == 'Graduate' %}selected{% endif %}>
+                                    Graduate
+                                </option>
+
+                                <option value="Not Graduate"
+                                    {% if request.form.get('education') == 'Not Graduate' %}selected{% endif %}>
+                                    Not Graduate
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="self_employed">Self-employed?</label>
+
+                            <select id="self_employed" name="self_employed" required>
+                                <option value="" disabled
+                                    {% if not request.form.get('self_employed') %}selected{% endif %}>
+                                    Select an option
+                                </option>
+
+                                <option value="No"
+                                    {% if request.form.get('self_employed') == 'No' %}selected{% endif %}>
+                                    No
+                                </option>
+
+                                <option value="Yes"
+                                    {% if request.form.get('self_employed') == 'Yes' %}selected{% endif %}>
+                                    Yes
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Loan Information -->
+
+                <section class="section">
+
+                    <div class="section-title">
+                        <div class="section-number">02</div>
+                        <div>
+                            <h3>Loan Information</h3>
+                            <p>Income, loan amount and credit score</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="income_annum">Annual income (INR)</label>
+                            <input
+                                type="number"
+                                id="income_annum"
+                                name="income_annum"
+                                min="0"
+                                step="any"
+                                placeholder="e.g. 5000000"
+                                value="{{ request.form.get('income_annum', '') }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="loan_amount">Loan amount (INR)</label>
+                            <input
+                                type="number"
+                                id="loan_amount"
+                                name="loan_amount"
+                                min="0"
+                                step="any"
+                                placeholder="e.g. 15000000"
+                                value="{{ request.form.get('loan_amount', '') }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="loan_term">Loan term (years)</label>
+                            <input
+                                type="number"
+                                id="loan_term"
+                                name="loan_term"
+                                min="1"
+                                max="30"
+                                step="1"
+                                placeholder="e.g. 10"
+                                value="{{ request.form.get('loan_term', '') }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="cibil_score">CIBIL score</label>
+                            <input
+                                type="number"
+                                id="cibil_score"
+                                name="cibil_score"
+                                min="300"
+                                max="900"
+                                step="1"
+                                placeholder="e.g. 750"
+                                value="{{ request.form.get('cibil_score', '') }}"
+                                required>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Asset Information -->
+
+                <section class="section">
+
+                    <div class="section-title">
+                        <div class="section-number">03</div>
+                        <div>
+                            <h3>Asset Information</h3>
+                            <p>Applicant's financial assets in INR</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="residential_assets_value">Residential assets (INR)</label>
+                            <input
+                                type="number"
+                                id="residential_assets_value"
+                                name="residential_assets_value"
+                                min="0"
+                                step="any"
+                                placeholder="e.g. 5000000"
+                                value="{{ request.form.get('residential_assets_value', '') }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="commercial_assets_value">Commercial assets (INR)</label>
+                            <input
+                                type="number"
+                                id="commercial_assets_value"
+                                name="commercial_assets_value"
+                                min="0"
+                                step="any"
+                                placeholder="e.g. 2000000"
+                                value="{{ request.form.get('commercial_assets_value', '') }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="luxury_assets_value">Luxury assets (INR)</label>
+                            <input
+                                type="number"
+                                id="luxury_assets_value"
+                                name="luxury_assets_value"
+                                min="0"
+                                step="any"
+                                placeholder="e.g. 3000000"
+                                value="{{ request.form.get('luxury_assets_value', '') }}"
+                                required>
+                        </div>
+
+                        <div class="field">
+                            <label for="bank_asset_value">Bank assets (INR)</label>
+                            <input
+                                type="number"
+                                id="bank_asset_value"
+                                name="bank_asset_value"
+                                min="0"
+                                step="any"
+                                placeholder="e.g. 2000000"
+                                value="{{ request.form.get('bank_asset_value', '') }}"
+                                required>
+                        </div>
+
+                    </div>
+                </section>
+
+                <button type="submit" class="submit-button">
+                    Generate Loan Prediction →
+                </button>
+
+            </form>
+
+            <!-- Prediction Result -->
+
+            {% if result %}
+                <div class="result {% if result|string|lower == 'rejected' %}rejected{% endif %}">
+
+                    <div class="result-label">MODEL PREDICTION RESULT</div>
+
+                    <h2>Predicted outcome: {{ result }}</h2>
+
+                    <p>
+                        Estimated approval probability: {{ probability }}
+                    </p>
+
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="error">
+                    <strong>Unable to predict:</strong> {{ error }}
+                </div>
+            {% endif %}
+
         </div>
-    {% endif %}
 
-    <p class="notice">
+    </main>
+
+    <footer class="footer">
+        LoanIQ | Loan Approval Prediction System<br>
         Educational project only. This prediction is not a real bank
-        lending decision and is not a guarantee of approval.
-    </p>
+        lending decision and does not guarantee loan approval.
+    </footer>
+
 </body>
 </html>
