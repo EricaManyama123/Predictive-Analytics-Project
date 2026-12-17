@@ -1,3 +1,4 @@
+
 import os
 import sys
 import pandas as pd
@@ -9,12 +10,16 @@ from src.exception import CustomException
 
 def load_raw_data(path: str) -> pd.DataFrame:
     try:
-        logging.info("Starting data ingestion for loan approval prediction dataset")
+        logging.info(
+            "Starting data ingestion for loan approval prediction dataset"
+        )
 
         df = pd.read_csv(path)
         df.columns = df.columns.str.strip()
 
-        logging.info(f"Loaded {df.shape[0]} rows and {df.shape[1]} columns")
+        logging.info(
+            f"Loaded {df.shape[0]} rows and {df.shape[1]} columns"
+        )
 
         return df
 
@@ -36,10 +41,35 @@ class DataIngestion:
 
             os.makedirs("artifacts", exist_ok=True)
 
-            # Save a copy of the raw dataset
+            # Save the original dataset before cleaning
             df.to_csv(self.raw_data_path, index=False)
 
-            # Split the data into training and testing sets
+            # Clean invalid negative residential asset values
+            df["residential_assets_value"] = pd.to_numeric(
+                df["residential_assets_value"],
+                errors="coerce"
+            )
+
+            negative_count = (
+                df["residential_assets_value"] < 0
+            ).sum()
+
+            df.loc[
+                df["residential_assets_value"] < 0,
+                "residential_assets_value"
+            ] = float("nan")
+
+            logging.info(
+                f"Converted {negative_count} negative residential "
+                "asset values into missing values"
+            )
+
+            logging.info(
+                "Missing residential asset values will be handled "
+                "by median imputation during preprocessing"
+            )
+
+            # Split the cleaned data into training and testing sets
             logging.info("Splitting data into training and testing sets")
 
             train_set, test_set = train_test_split(
@@ -49,7 +79,7 @@ class DataIngestion:
                 stratify=df["loan_status"].str.strip()
             )
 
-            # Save the training and testing data
+            # Save cleaned training and testing datasets
             train_set.to_csv(self.train_data_path, index=False)
             test_set.to_csv(self.test_data_path, index=False)
 
