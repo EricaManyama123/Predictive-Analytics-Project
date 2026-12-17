@@ -159,15 +159,46 @@ class ModelTrainer:
             print("Best parameters:", rf_search.best_params_)
             print("Mean CV ROC-AUC:", round(rf_search.best_score_, 6))
 
-            # 6. XGBoost tuning
+            
+            # 6. XGBoost tuning with CIBIL monotonic constraint
             logging.info("Starting XGBoost tuning")
 
-            xgb_pipeline = create_pipeline(
-                XGBClassifier(
-                    eval_metric="logloss",
-                    random_state=42,
-                    n_jobs=1
-                )
+            # Create the XGBoost preprocessor
+            xgb_preprocessor = transformer.get_data_transformer_object(
+                train_df
+            )
+            # Fit preprocessor to identify transformed feature names
+            xgb_preprocessor.fit(X_train, y_train)
+            
+            # Get the transformed feature names
+            feature_names = xgb_preprocessor.get_feature_names_out()
+
+            # Require CIBIL to have a positive relationship
+            # with approval probability
+            monotonic_constraints = tuple(
+                1 if "cibil_score" in name.lower() else 0
+                for name in feature_names
+            )
+
+            print("\nXGBoost monotonic constraints:")
+            for name, constraint in zip(
+                feature_names, monotonic_constraints
+            ):
+                print(f"{name}: {constraint}")
+
+            xgb_pipeline = Pipeline(
+                steps=[
+                    ("preprocessor", xgb_preprocessor),
+                    (
+                        "classifier",
+                        XGBClassifier(
+                            eval_metric="logloss",
+                            random_state=42,
+                            n_jobs=1,
+                            monotone_constraints=monotonic_constraints
+                        )
+                    )
+                ]
             )
 
             xgb_param_grid = {
@@ -197,6 +228,7 @@ class ModelTrainer:
             print("\nXGBoost")
             print("Best parameters:", xgb_search.best_params_)
             print("Mean CV ROC-AUC:", round(xgb_search.best_score_, 6))
+
 
             # 7. Compare models using cross-validation only
             comparison = pd.DataFrame(results).T
@@ -291,3 +323,11 @@ class ModelTrainer:
 
         except Exception as e:
             raise CustomException(e, sys)
+
+
+
+
+
+
+
+
