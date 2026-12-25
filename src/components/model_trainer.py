@@ -7,7 +7,11 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.model_selection import (
+    GridSearchCV,
+    StratifiedKFold,
+    cross_val_score
+)
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -29,11 +33,15 @@ class ModelTrainer:
 
     def initiate_model_training(self):
         try:
-            logging.info("Starting model comparison and hyperparameter tuning")
+            logging.info(
+                "Starting model comparison and hyperparameter tuning"
+            )
 
             # 1. Load cleaned datasets
             train_df = pd.read_csv("artifacts/train.csv")
             test_df = pd.read_csv("artifacts/test.csv")
+
+            os.makedirs("artifacts", exist_ok=True)
 
             for df in [train_df, test_df]:
                 df.columns = df.columns.str.strip()
@@ -45,6 +53,7 @@ class ModelTrainer:
             X_train = train_df.drop(
                 columns=["loan_status", "loan_id"]
             )
+
             X_test = test_df.drop(
                 columns=["loan_status", "loan_id"]
             )
@@ -74,7 +83,9 @@ class ModelTrainer:
                     steps=[
                         (
                             "preprocessor",
-                            transformer.get_data_transformer_object(train_df)
+                            transformer.get_data_transformer_object(
+                                train_df
+                            )
                         ),
                         ("classifier", classifier)
                     ]
@@ -89,10 +100,6 @@ class ModelTrainer:
                     class_weight="balanced"
                 )
             )
-
-            logistic_scores = []
-
-            from sklearn.model_selection import cross_val_score
 
             logistic_cv_scores = cross_val_score(
                 logistic_model,
@@ -116,8 +123,14 @@ class ModelTrainer:
             }
 
             print("\nLogistic Regression")
-            print("Mean CV ROC-AUC:", round(logistic_cv_scores.mean(), 6))
-            print("CV standard deviation:", round(logistic_cv_scores.std(), 6))
+            print(
+                "Mean CV ROC-AUC:",
+                round(logistic_cv_scores.mean(), 6)
+            )
+            print(
+                "CV standard deviation:",
+                round(logistic_cv_scores.std(), 6)
+            )
 
             # 5. Random Forest tuning
             logging.info("Starting Random Forest tuning")
@@ -157,20 +170,23 @@ class ModelTrainer:
 
             print("\nRandom Forest")
             print("Best parameters:", rf_search.best_params_)
-            print("Mean CV ROC-AUC:", round(rf_search.best_score_, 6))
+            print(
+                "Mean CV ROC-AUC:",
+                round(rf_search.best_score_, 6)
+            )
 
-            
             # 6. XGBoost tuning with CIBIL monotonic constraint
             logging.info("Starting XGBoost tuning")
 
             # Create the XGBoost preprocessor
-            xgb_preprocessor = transformer.get_data_transformer_object(
-                train_df
+            xgb_preprocessor = (
+                transformer.get_data_transformer_object(train_df)
             )
+
             # Fit preprocessor to identify transformed feature names
             xgb_preprocessor.fit(X_train, y_train)
-            
-            # Get the transformed feature names
+
+            # Get transformed feature names
             feature_names = xgb_preprocessor.get_feature_names_out()
 
             # Require CIBIL to have a positive relationship
@@ -181,8 +197,10 @@ class ModelTrainer:
             )
 
             print("\nXGBoost monotonic constraints:")
+
             for name, constraint in zip(
-                feature_names, monotonic_constraints
+                feature_names,
+                monotonic_constraints
             ):
                 print(f"{name}: {constraint}")
 
@@ -201,12 +219,15 @@ class ModelTrainer:
                 ]
             )
 
+            # Hyperparameter combinations to test
             xgb_param_grid = {
                 "classifier__n_estimators": [100, 200],
                 "classifier__max_depth": [3, 5],
                 "classifier__learning_rate": [0.05, 0.1]
             }
 
+            # GridSearchCV tests all 8 combinations
+            # using 5-fold cross-validation
             xgb_search = GridSearchCV(
                 estimator=xgb_pipeline,
                 param_grid=xgb_param_grid,
@@ -219,19 +240,75 @@ class ModelTrainer:
 
             xgb_search.fit(X_train, y_train)
 
+            # 6A. SAVE ALL XGBOOST TUNING RESULTS
+            xgb_tuning_results = pd.DataFrame(
+                xgb_search.cv_results_
+            )
+
+            xgb_tuning_results = xgb_tuning_results[
+                [
+                    "param_classifier__learning_rate",
+                    "param_classifier__max_depth",
+                    "param_classifier__n_estimators",
+                    "mean_test_score",
+                    "std_test_score",
+                    "rank_test_score"
+                ]
+            ]
+
+            xgb_tuning_results = xgb_tuning_results.sort_values(
+                by="rank_test_score"
+            )
+
+            xgb_tuning_results = xgb_tuning_results.rename(
+                columns={
+                    "param_classifier__learning_rate": "Learning Rate",
+                    "param_classifier__max_depth": "Max Depth",
+                    "param_classifier__n_estimators": "N Estimators",
+                    "mean_test_score": "Mean CV ROC-AUC",
+                    "std_test_score": "CV Standard Deviation",
+                    "rank_test_score": "Rank"
+                }
+            )
+
+            # Save the complete tuning results
+            xgb_tuning_results.to_csv(
+                "artifacts/xgboost_tuning_results.csv",
+                index=False
+            )
+
+            print("\n" + "=" * 65)
+            print("XGBOOST HYPERPARAMETER TUNING RESULTS")
+            print("=" * 65)
+
+            print(
+                xgb_tuning_results.to_string(index=False)
+            )
+
+            # Display the best configuration
+            print("\nBEST XGBOOST PARAMETERS:")
+            print(xgb_search.best_params_)
+
+            print(
+                "\nBEST XGBOOST MEAN CV ROC-AUC:",
+                round(xgb_search.best_score_, 6)
+            )
+
+            print(
+                "\nAll tuning results saved to: "
+                "artifacts/xgboost_tuning_results.csv"
+            )
+
+            # 6B. Store selected XGBoost model
             results["XGBoost"] = {
                 "CV ROC-AUC": xgb_search.best_score_
             }
 
             fitted_models["XGBoost"] = xgb_search.best_estimator_
 
-            print("\nXGBoost")
-            print("Best parameters:", xgb_search.best_params_)
-            print("Mean CV ROC-AUC:", round(xgb_search.best_score_, 6))
-
-
             # 7. Compare models using cross-validation only
             comparison = pd.DataFrame(results).T
+
             comparison = comparison.sort_values(
                 by="CV ROC-AUC",
                 ascending=False
@@ -240,6 +317,7 @@ class ModelTrainer:
             print("\n" + "=" * 55)
             print("MODEL COMPARISON - CROSS-VALIDATION")
             print("=" * 55)
+
             print(comparison)
 
             comparison.to_csv(
@@ -254,20 +332,34 @@ class ModelTrainer:
 
             # 9. Final evaluation on untouched test set
             predictions = best_model.predict(X_test)
+
             probabilities = best_model.predict_proba(X_test)[:, 1]
 
             test_metrics = {
                 "Accuracy": accuracy_score(y_test, predictions),
+
                 "Precision": precision_score(
-                    y_test, predictions, zero_division=0
+                    y_test,
+                    predictions,
+                    zero_division=0
                 ),
+
                 "Recall": recall_score(
-                    y_test, predictions, zero_division=0
+                    y_test,
+                    predictions,
+                    zero_division=0
                 ),
+
                 "F1 Score": f1_score(
-                    y_test, predictions, zero_division=0
+                    y_test,
+                    predictions,
+                    zero_division=0
                 ),
-                "ROC-AUC": roc_auc_score(y_test, probabilities)
+
+                "ROC-AUC": roc_auc_score(
+                    y_test,
+                    probabilities
+                )
             }
 
             print("\n" + "=" * 55)
@@ -278,6 +370,7 @@ class ModelTrainer:
                 print(f"{metric}: {value:.6f}")
 
             print("\nConfusion Matrix:")
+
             print(
                 confusion_matrix(
                     y_test,
@@ -287,6 +380,7 @@ class ModelTrainer:
             )
 
             print("\nClassification Report:")
+
             print(
                 classification_report(
                     y_test,
@@ -298,8 +392,6 @@ class ModelTrainer:
             )
 
             # 10. Save the winning complete pipeline
-            os.makedirs("artifacts", exist_ok=True)
-
             joblib.dump(
                 best_model,
                 "artifacts/model.pkl"
@@ -323,11 +415,3 @@ class ModelTrainer:
 
         except Exception as e:
             raise CustomException(e, sys)
-
-
-
-
-
-
-
-
